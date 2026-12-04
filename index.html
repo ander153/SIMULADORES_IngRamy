@@ -33,15 +33,36 @@ main{height:calc(100vh - 63px);display:grid;grid-template-columns:minmax(0,1fr) 
 .node .edit{border:0;padding:0;background:transparent;color:#9bb7d8;font-size:15px;line-height:1;cursor:pointer}
 .node .edit.del{color:#ff8a94;font-size:17px}
 .node .edit.del:hover{color:#ff626d}
-.node.start .box,.node.end .box{border-radius:28px}
+
+/* Estilos específicos para Decisión */
 .node.decision{width:160px;height:120px}
 .node.decision .box{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:#b88926;filter:drop-shadow(0 5px 8px #0008);min-height:0;height:100%}
 .node.decision .head{display:none}
 .node.decision .body{padding:0 30px;color:#fff;height:100%;display:flex;align-items:center;justify-content:center}
+/* Iluminación del rombo activo */
+.node.decision.active .box{filter:drop-shadow(0 0 16px #52c5ff);background:#d69f32;animation:none}
+
+/* Controles flotantes para Decisión */
+.node.decision .dec-controls{
+  position:absolute; top:-16px; right:-18px;
+  display:flex; gap:3px;
+  background:#15243a; border:1px solid #456080;
+  border-radius:8px; padding:3px 5px;
+  z-index:10; box-shadow:0 3px 8px #0008;
+}
+.node.decision .dec-controls button{
+  border:0; background:transparent; color:#9bb7d8;
+  font-size:14px; cursor:pointer; padding:0 3px; line-height:1;
+}
+.node.decision .dec-controls button.edit:hover{color:#45a3ff}
+.node.decision .dec-controls button.del{color:#ff8a94;font-size:16px}
+.node.decision .dec-controls button.del:hover{color:#ff626d}
+
+.node.start .box,.node.end .box{border-radius:28px}
 .node.read .box{transform:skewX(-8deg);border-radius:5px}
 .node.read .head,.node.read .body{transform:skewX(8deg)}
 
-/* ---- Lamparitas de salida booleanas ---- */
+/* ---- Lamparitas ---- */
 .node-foot{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:center;padding:6px 8px 8px;border-top:1px solid #2b3b55;margin-top:4px}
 .lamp-item{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:700;color:#c7d6ea;white-space:nowrap}
 .lamp{width:13px;height:13px;border-radius:50%;border:2px solid #7a3030;background:#3a1a1a;transition:all .15s;display:inline-block;flex:none}
@@ -58,7 +79,7 @@ main{height:calc(100vh - 63px);display:grid;grid-template-columns:minmax(0,1fr) 
 .plabel.y{right:-30px;top:calc(50% - 6px);color:var(--green)}
 .plabel.n{left:calc(50% + 14px);bottom:-14px;color:var(--red)}
 
-/* ---- Aristas / flechas ---- */
+/* ---- Aristas ---- */
 .edge{fill:none;stroke:#87a5c8;stroke-width:2.4;pointer-events:stroke;cursor:pointer}
 .edge:hover{stroke:#cfe3ff}
 .edge.selected{stroke:#fff;stroke-width:3.6;filter:drop-shadow(0 0 6px #45a3ffaa)}
@@ -66,27 +87,25 @@ main{height:calc(100vh - 63px);display:grid;grid-template-columns:minmax(0,1fr) 
 .edge.selected.yes{stroke:#7dffb8}.edge.selected.no{stroke:#ff9da5}
 .edge-label{font:bold 12px system-ui;paint-order:stroke;stroke:#0d1728;stroke-width:4px;stroke-linejoin:round;pointer-events:none}
 .edge-handle{fill:#2a3d59;stroke:#fff;stroke-width:2;pointer-events:none}
-.edge-grab{cursor:grab}
 .edge-del circle{fill:#c33b48;stroke:#fff;stroke-width:1.5;cursor:pointer}
 .edge-del:hover circle{fill:#ff626d}
 
-/* ---- Display (impresión) ---- */
+/* ---- Paneles del lienzo ---- */
 #display{position:absolute;right:12px;top:12px;min-width:180px;max-width:46%;background:#04140a;border:1px solid #1b5c36;border-radius:10px;padding:8px 12px;box-shadow:0 0 18px #0a3a2033;z-index:5;pointer-events:none;transition:box-shadow .2s,border-color .2s}
 #display.flash{box-shadow:0 0 24px #2effa2aa;border-color:#39d98a}
 .disp-label{font-size:9px;color:#4a9d76;letter-spacing:1px;font-weight:800}
 #dispText{font:14px/1.4 ui-monospace,Consolas,monospace;color:#7dffb5;text-shadow:0 0 8px #2effa266;min-height:20px;word-break:break-all}
-
-/* ---- Panel de salidas en el lienzo ---- */
 #salidas{position:absolute;left:12px;top:12px;min-width:130px;max-width:46%;background:#0a1523;border:1px solid #2b3b55;border-radius:10px;padding:8px 12px;z-index:5;pointer-events:none;box-shadow:0 0 18px #0008}
 #salidas .disp-label{color:#8fa6c4}
 .salida-row{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:700;color:#dbe8f7;padding:2px 0}
 .salida-row .lamp{width:12px;height:12px}
 .salida-empty{color:#5c7088;font-size:11px}
-
 #hint{position:absolute;left:14px;bottom:12px;right:14px;color:#7890ad;font-size:11px;pointer-events:none;text-shadow:0 1px 3px #000}
 #console{background:#09111e;border-top:1px solid var(--line);padding:9px 12px;overflow:auto;font:12px/1.6 ui-monospace,Consolas,monospace}
 .log{color:#b7c8dd}.log.ok{color:#69dda9}.log.warn{color:#ffd16c}.log.err{color:#ff8992}
-aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px}
+
+/* ---- Panel lateral ---- */
+aside{background:var(--panel);border-left:1px solid var(--line);overflow:auto;padding:14px 14px 96px}
 h3{font-size:13px;margin:2px 0 10px;color:#cfe0f5}
 section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--line)}
 .field{display:flex;gap:6px;margin:7px 0;align-items:center}
@@ -101,7 +120,8 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
 .toggle:after{content:"";position:absolute;width:13px;height:13px;background:white;border-radius:50%;left:3px;top:3px;transition:.15s}
 .toggle.on{background:#139b68}.toggle.on:after{left:19px}
 .state{font-size:10px;color:#9aabc2}.state.run{color:var(--green);font-weight:800}
-.timerrow button{margin-left:auto;padding:4px 7px}
+.timerrow button{padding:4px 7px}
+.timerrow .timer-btns{margin-left:auto;display:flex;gap:4px}
 .out-init{border-radius:20px;padding:8px 12px;font-weight:800;font-size:11px;border:1px solid #354966;background:#1b2a42;color:#fff;min-width:66px}
 .out-init.on{background:#139b68;border-color:#20c982}
 .out-init.off{background:#7a2a32;border-color:#c0394a}
@@ -111,6 +131,22 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
 .dialog textarea{min-height:90px;resize:vertical}
 .dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 #status{font-size:11px;color:var(--muted);margin-left:auto}
+
+/* ---- Reproductor de música flotante ---- */
+#musicWrap{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+#musicBtn{width:50px;height:50px;border-radius:50%;font-size:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#1266b2;border:1px solid #45a3ff;box-shadow:0 6px 18px #0009}
+#musicBtn:hover{background:#1a7fd4}
+#musicPanel{
+  width:min(316px,92vw);
+  background:#0a1523;border:1px solid #2b3b55;border-radius:12px;
+  box-shadow:0 14px 40px #000b;
+  max-height:0;overflow:hidden;padding:0 8px;border-width:0;
+  transition:max-height .3s ease,padding .2s,border-width .2s;
+}
+#musicPanel.open{max-height:150px;padding:8px;border-width:1px}
+.music-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#cfe0f5;margin-bottom:6px}
+.music-head button{padding:2px 8px;font-size:12px}
+
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr) 255px}header .brand{width:100%}}
 @media(max-width:620px){
   body{overflow:auto}
@@ -121,6 +157,8 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
   #hint{font-size:10px}
   #display{max-width:60%;right:8px;top:8px}
   #salidas{max-width:60%;left:8px;top:8px}
+  #musicWrap{right:10px;bottom:10px}
+  #musicBtn{width:44px;height:44px;font-size:20px}
 }
 </style>
 </head>
@@ -163,7 +201,7 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
       </div>
       <div id="salidas"><div class="disp-label">SALIDAS</div><div id="salidasList"><div class="salida-empty">Sin salidas</div></div></div>
       <div id="display"><div class="disp-label">DISPLAY</div><div id="dispText">—</div></div>
-      <div id="hint">Arrastra bloques · Conecta puerto → puerto · Doble clic para editar · Toca una flecha para curvarla (bucle fácil) · × en el bloque para borrarlo · 📱 Pellizca con 2 dedos para zoom</div>
+      <div id="hint">Arrastra bloques · Conecta puerto → puerto · Doble clic para editar · Toca una flecha para curvarla · 📱 Pellizca con 2 dedos para zoom</div>
     </div>
     <div id="console"><div class="log">Consola lista. Añade un bloque INICIO y conecta el flujo.</div></div>
   </div>
@@ -207,10 +245,9 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
         Proceso: <b>A = 1; B = A + 2</b><br>
         Imprimir: <b>"Valor: " + A</b> (usa comillas para texto)<br>
         Leer: <b>SC1</b> o <b>T.SC1</b><br>
-        Decisión: <b>T.SC1 &gt;= 5</b><br><br>
+        Decisión: <b>T.SC1 &gt;= 5</b> o <b>a==0 && flow&gt;35</b><br><br>
         Las variables booleanas asignadas en un <b>Proceso</b> muestran una lámpara verde/roja.<br><br>
-        Las flechas se pueden <b>curvar</b>: toca una flecha, arrastra el punto blanco del centro. Al crear un bucle (flecha hacia arriba) se curva solo; ajusta arrastrando. Clic de nuevo en la flecha o en × para borrarla.<br><br>
-        Usa <b>×</b> en la cabecera de un bloque para eliminarlo junto con sus conexiones.
+        Las flechas se pueden <b>curvar</b>: toca una flecha, arrastra el punto blanco del centro. Clic de nuevo en la flecha o en × para borrarla.
       </div>
     </section>
   </aside>
@@ -227,6 +264,26 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
   </div>
 </div>
 
+<!-- Reproductor de música flotante -->
+<div id="musicWrap">
+  <div id="musicPanel">
+    <div class="music-head">
+      <span>🎶 Afrobeat Mix Latino</span>
+      <button onclick="toggleMusic()" title="Cerrar">✕</button>
+    </div>
+    <div style="width: 300px; height: 65px; overflow: hidden; border-radius: 8px; position: relative; background: #000;">
+        <iframe 
+            id="yt-flowlab"
+            style="position: absolute; top: -135px; left: 0; width: 300px; height: 200px; border: none;"
+            frameborder="0" 
+            referrerpolicy="strict-origin-when-cross-origin"
+            allow="autoplay; encrypted-media">
+        </iframe>
+    </div>
+  </div>
+  <button id="musicBtn" onclick="toggleMusic()" title="Música">🎵</button>
+</div>
+
 <script>
 const NS='http://www.w3.org/2000/svg';
 const $=id=>document.getElementById(id);
@@ -238,7 +295,7 @@ let editing=null, activeId=null, current=null, steps=0, running=false, runTimer=
 let connecting=null, selectedEdge=null, bendDrag=null;
 let outInitValue=1;
 
-/* ---------- Vista (zoom / pan) ---------- */
+/* ---------- Vista ---------- */
 let zoom=1, panX=0, panY=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function applyView(){
@@ -303,7 +360,7 @@ function addNode(type,x,y){
   nodes.push(n); render(); return n;
 }
 
-/* ---------- Lámparas ---------- */
+/* ---------- Lámparas / bool dinámico ---------- */
 function getAssignedVars(text){
   const out=[];
   text.split(';').forEach(stmt=>{
@@ -314,9 +371,11 @@ function getAssignedVars(text){
 }
 function isBoolVar(k){
   if(k in timers) return false;
-  if(varRanges[k] && varRanges[k].kind==='bool') return true;
   const v=vars[k];
-  return typeof v==='number' && (v===0 || v===1);
+  if(typeof v!=='number') return false;
+  const meta=varRanges[k];
+  if(meta && meta.kind==='int') return false;
+  return v===0 || v===1;
 }
 function refreshLamps(){
   document.querySelectorAll('.lamp[data-var]').forEach(lamp=>{
@@ -325,7 +384,7 @@ function refreshLamps(){
   });
 }
 
-/* ---------- Render de nodos ---------- */
+/* ---------- Render nodos ---------- */
 function mkPort(kind,title){
   const p=document.createElement('div');
   p.className='port '+kind;
@@ -393,6 +452,21 @@ function render(){
 
     el.appendChild(box);
 
+    /* Controles flotantes para DECISIÓN (la cabeza está oculta por el clip-path) */
+    if(n.type==='decision'){
+      const cc=document.createElement('div');
+      cc.className='dec-controls';
+      const e2=document.createElement('button');
+      e2.className='edit'; e2.textContent='✎'; e2.title='Editar';
+      e2.onclick=ev=>{ev.stopPropagation(); openEditor(n.id);};
+      cc.appendChild(e2);
+      const d2=document.createElement('button');
+      d2.className='del'; d2.textContent='×'; d2.title='Eliminar bloque';
+      d2.onclick=ev=>{ev.stopPropagation(); deleteNode(n.id);};
+      cc.appendChild(d2);
+      el.appendChild(cc);
+    }
+
     if(n.type!=='start') el.appendChild(mkPort('in','Entrada'));
     if(n.type==='decision'){
       el.appendChild(mkPort('yes','SÍ'));
@@ -435,7 +509,6 @@ function portPoint(id,kind){
   return {x:(r.left+r.width/2-wr.left)/zoom, y:(r.top+r.height/2-wr.top)/zoom};
 }
 
-/* Curva suave que pasa por B (punto medio efectivo) */
 function makePath(p,q,e){
   const midGeo={x:(p.x+q.x)/2, y:(p.y+q.y)/2};
   if(!e || !e.bend){
@@ -504,14 +577,12 @@ function drawEdges(){
       const g=document.createElementNS(NS,'g');
       g.setAttribute('class','edge-tools');
 
-      // Zona táctil amplia para arrastrar
       const hit=document.createElementNS(NS,'circle');
       hit.setAttribute('cx',B.x); hit.setAttribute('cy',B.y); hit.setAttribute('r',22);
       hit.setAttribute('fill','#000'); hit.setAttribute('fill-opacity','0');
       hit.style.pointerEvents='all'; hit.style.cursor='grab';
       g.appendChild(hit);
 
-      // Punto visible
       const handle=document.createElementNS(NS,'circle');
       handle.setAttribute('cx',B.x); handle.setAttribute('cy',B.y); handle.setAttribute('r',8);
       handle.setAttribute('class','edge-handle');
@@ -526,7 +597,6 @@ function drawEdges(){
       });
       svg.appendChild(g);
 
-      // Botón ×
       const del=document.createElementNS(NS,'g');
       del.setAttribute('class','edge-del');
       del.setAttribute('transform',`translate(${B.x+24},${B.y-24})`);
@@ -554,7 +624,7 @@ function drawEdges(){
   });
 
   $('hint').textContent = selectedEdge
-    ? 'Arista seleccionada · arrastra el punto blanco para curvarla (bucle fácil) · × para eliminarla · toca el fondo para salir'
+    ? 'Arista seleccionada · arrastra el punto blanco para curvarla · × para eliminarla · toca el fondo para salir'
     : defaultHintText;
 }
 
@@ -563,7 +633,6 @@ function makeEdge(from,to,fromPort){
   if(edges.some(x=>x.from===from&&(x.fromPort||'out')===fromPort&&x.to===to)) return;
   const a=nodes.find(n=>n.id===from), b=nodes.find(n=>n.id===to);
   const e={from,to,fromPort};
-  // Auto-curva si el destino está por encima del origen (bucle típico)
   if(a&&b&&b.y < a.y - 40){
     e.bend={dx:-170, dy:0};
   }
@@ -755,7 +824,6 @@ stage.addEventListener('wheel',e=>{
   zoomAt(zoom*(e.deltaY<0?1.1:0.9), e.clientX-r.left, e.clientY-r.top);
 },{passive:false});
 
-// Tecla Supr / Backspace para borrar la arista seleccionada
 window.addEventListener('keydown',e=>{
   if(e.key!=='Delete' && e.key!=='Backspace') return;
   const a=document.activeElement;
@@ -785,7 +853,7 @@ function saveEdit(){
   closeEditor();
 }
 
-/* ---------- Salidas (lámparas) ---------- */
+/* ---------- Salidas ---------- */
 function toggleOutInit(){
   outInitValue=outInitValue?0:1;
   updateOutInitUI();
@@ -807,7 +875,6 @@ function addOutput(){
 }
 
 function renderOutputs(){
-  // Lista lateral
   const box=$('outputs');
   box.innerHTML='';
   const names=Object.keys(outputs).filter(k=>k in vars);
@@ -817,7 +884,6 @@ function renderOutputs(){
     box.appendChild(e);
   }
 
-  // Panel flotante del lienzo
   const stageBox=$('salidasList');
   stageBox.innerHTML='';
   if(!names.length){
@@ -829,7 +895,6 @@ function renderOutputs(){
   names.forEach(k=>{
     const isOn=Number(vars[k])?1:0;
 
-    // Fila lateral
     const d=document.createElement('div'); d.className='varrow';
     const name=document.createElement('span'); name.className='name'; name.textContent=k; d.appendChild(name);
 
@@ -849,7 +914,6 @@ function renderOutputs(){
     d.appendChild(del);
     box.appendChild(d);
 
-    // Fila en el lienzo
     const row=document.createElement('div'); row.className='salida-row';
     const l2=document.createElement('span');
     l2.className='lamp '+(isOn?'on':''); l2.dataset.var=k;
@@ -860,7 +924,7 @@ function renderOutputs(){
   });
 }
 
-/* ---------- Variables / temporizadores ---------- */
+/* ---------- Variables ---------- */
 function parseValue(v){
   if(v==='true') return 1;
   if(v==='false') return 0;
@@ -926,8 +990,9 @@ function renderVars(){
     const name=document.createElement('span'); name.className='name'; name.textContent=k; d.appendChild(name);
 
     const meta=varRanges[k]||{};
-    const isBool=(meta.kind==='bool') || (typeof v==='number' && (v===0||v===1));
-    const isInt=!isBool && typeof v==='number' && Number.isInteger(v);
+    const isNum=typeof v==='number';
+    const isBool=isNum && (v===0||v===1) && meta.kind!=='int';
+    const isInt=isNum && Number.isInteger(v) && !isBool;
 
     if(isBool){
       const b=document.createElement('button');
@@ -962,23 +1027,39 @@ function renderVars(){
 
     const del=document.createElement('button');
     del.textContent='×'; del.title='Eliminar';
-    del.onclick=()=>{ delete vars[k]; delete varRanges[k]; renderVars(); renderOutputs(); refreshLamps(); };
+    del.onclick=()=>{ delete vars[k]; delete varRanges[k]; delete outputs[k]; renderVars(); renderOutputs(); refreshLamps(); };
     d.appendChild(del);
     box.appendChild(d);
   });
 }
 
+/* ---------- Temporizadores (con botón de eliminar) ---------- */
 function renderTimers(){
   const box=$('timers');
   box.innerHTML='';
   Object.entries(timers).forEach(([k,t])=>{
     const d=document.createElement('div'); d.className='timerrow';
-    d.innerHTML='<span class="name">'+k+'</span><span>'+t.value.toFixed(1)+' s</span>'+
-      '<span class="state '+(t.active?'run':'')+'">'+(t.active?'● CORRIENDO':'● DETENIDO')+'</span>';
+    const name=document.createElement('span'); name.className='name'; name.textContent=k; d.appendChild(name);
+    const val=document.createElement('span'); val.textContent=t.value.toFixed(1)+' s'; d.appendChild(val);
+    const st=document.createElement('span');
+    st.className='state '+(t.active?'run':'');
+    st.textContent=t.active?'● CORRIENDO':'● DETENIDO';
+    d.appendChild(st);
+
+    const btns=document.createElement('span');
+    btns.className='timer-btns';
+
     const b=document.createElement('button');
     b.textContent='↺'; b.title='Reiniciar';
     b.onclick=()=>{ t.value=0; t.active=false; renderTimers(); log(k+' reiniciado'); };
-    d.appendChild(b);
+    btns.appendChild(b);
+
+    const del=document.createElement('button');
+    del.textContent='×'; del.title='Eliminar temporizador';
+    del.onclick=()=>{ delete timers[k]; renderTimers(); log(k+' eliminado','warn'); };
+    btns.appendChild(del);
+
+    d.appendChild(btns);
     box.appendChild(d);
   });
 }
@@ -988,7 +1069,7 @@ setInterval(()=>{
   if(changed) renderTimers();
 },100);
 
-/* ---------- Evaluación ---------- */
+/* ---------- Evaluación Matemática ---------- */
 function valueOf(token){
   token=token.trim();
   if(token in timers) return timers[token].value;
@@ -1011,14 +1092,36 @@ function evalMath(expr){
   return val;
 }
 
+/* ---------- Evaluación de Condiciones Dobles (Lógica Booleana) ---------- */
 function evalCondition(s){
-  const m=s.match(/^(.*?)\s*(>=|<=|==|!=|>|<)\s*(.*?)$/);
-  if(!m) throw Error('Condición inválida. Usa >, <, >=, <=, == o !=');
-  const a=valueOf(m[1]), b=valueOf(m[3]);
-  switch(m[2]){
-    case'>=':return a>=b; case'<=':return a<=b;
-    case'>':return a>b;   case'<':return a<b;
-    case'==':return a==b; case'!=':return a!=b;
+  s = s.trim();
+  if(!s) throw Error('Condición vacía');
+
+  // Reemplazar variables y temporizadores por sus valores
+  let replaced;
+  try {
+      replaced = s.replace(/[A-Za-z_][\w.]*/g, m => {
+          if (m in timers) return String(timers[m].value);
+          if (m in vars) return String(Number(vars[m]) || 0);
+          if (m === 'true') return '1';
+          if (m === 'false') return '0';
+          throw Error('Variable no definida: ' + m);
+      });
+  } catch (e) {
+      throw e;
+  }
+
+  // Validar que la expresión resultante solo tenga números, operadores lógicos/aritméticos, paréntesis y espacios
+  if (!/^[\d.eE+\-*/()<>=!&| \t\r\n]+$/.test(replaced)) {
+      throw Error('Condición contiene caracteres no permitidos');
+  }
+
+  // Evaluar de forma segura
+  try {
+      const val = Function('"use strict";return (' + replaced + ')')();
+      return Boolean(val);
+  } catch (e) {
+      throw Error('Condición inválida. Usa ==, !=, >, <, >=, <=, && o ||');
   }
 }
 
@@ -1070,8 +1173,15 @@ function executeNode(n){
       const m=stmt.match(/^([A-Za-z_][\w.]*)\s*=\s*(.+)$/);
       if(!m) throw Error('Asignación inválida: '+stmt);
       const v=evalMath(m[2]);
-      if(m[1] in timers) timers[m[1]].value=v;
-      else vars[m[1]]=v;
+      if(m[1] in timers){
+        timers[m[1]].value=v;
+      }else{
+        vars[m[1]]=v;
+        const meta=varRanges[m[1]];
+        if(meta && meta.kind==='bool' && !(v===0||v===1)){
+          varRanges[m[1]]={kind:'int', min:0, max:100};
+        }
+      }
       log(m[1]+' = '+v,'ok');
     });
     renderVars(); renderTimers(); renderOutputs(); refreshLamps();
@@ -1182,7 +1292,7 @@ function clearAll(){
 
 /* ---------- Guardar / cargar ---------- */
 function saveJSON(){
-  const data={version:4,nodes,edges,vars,varRanges,timers,outputs};
+  const data={version:5,nodes,edges,vars,varRanges,timers,outputs};
   const blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
   const a=document.createElement('a');
   a.href=URL.createObjectURL(blob);
@@ -1209,6 +1319,21 @@ function loadJSON(e){
     e.target.value='';
   };
   r.readAsText(f);
+}
+
+/* ---------- Reproductor de música ---------- */
+let musicLoaded=false;
+function toggleMusic(){
+  const p=$('musicPanel');
+  const open=p.classList.toggle('open');
+  if(open && !musicLoaded){
+    const urlBase = "https://www.youtube.com/embed/videoseries?list=";
+    const listaId = "PLUe0MtQrWm70";
+    $('yt-flowlab').src = urlBase + listaId;
+    musicLoaded=true;
+  }
+  $('musicBtn').textContent=open?'✕':'🎵';
+  $('musicBtn').title=open?'Cerrar reproductor':'Música';
 }
 
 /* ---------- Arranque ---------- */
