@@ -22,7 +22,7 @@ main{height:calc(100vh - 63px);display:grid;grid-template-columns:minmax(0,1fr) 
 #world{position:absolute;left:0;top:0;width:4000px;height:3000px;transform-origin:0 0}
 #edges{position:absolute;inset:0;width:4000px;height:3000px;overflow:visible;pointer-events:none}
 
-/* ---- Nodo: contenedor sin estilos visuales (los puertos NO se recortan) ---- */
+/* ---- Nodo ---- */
 .node{position:absolute;width:180px;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none}
 .node:active{cursor:grabbing}
 .node .box{position:relative;width:100%;min-height:86px;background:#172740;border:2px solid #456080;border-radius:12px;box-shadow:0 8px 20px #0005}
@@ -34,15 +34,12 @@ main{height:calc(100vh - 63px);display:grid;grid-template-columns:minmax(0,1fr) 
 .node .edit.del{color:#ff8a94;font-size:17px}
 .node .edit.del:hover{color:#ff626d}
 
-/* Estilos específicos para Decisión */
 .node.decision{width:160px;height:120px}
 .node.decision .box{clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);border:0;border-radius:0;background:#b88926;filter:drop-shadow(0 5px 8px #0008);min-height:0;height:100%}
 .node.decision .head{display:none}
 .node.decision .body{padding:0 30px;color:#fff;height:100%;display:flex;align-items:center;justify-content:center}
-/* Iluminación del rombo activo */
 .node.decision.active .box{filter:drop-shadow(0 0 16px #52c5ff);background:#d69f32;animation:none}
 
-/* Controles flotantes para Decisión */
 .node.decision .dec-controls{
   position:absolute; top:-16px; right:-18px;
   display:flex; gap:3px;
@@ -112,13 +109,13 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
 .field input,.field select,.editbox input,.editbox textarea{min-width:0;width:100%;background:#0c1728;border:1px solid #344966;color:var(--text);border-radius:7px;padding:8px}
 .field button{white-space:nowrap}
 .varrow,.timerrow{display:flex;align-items:center;gap:7px;padding:7px 0;border-bottom:1px solid #26364e;font-size:12px}
-.varrow .name,.timerrow .name{font-weight:800;min-width:58px}
+.varrow .name,.timerrow .name{font-weight:800;min-width:52px;overflow:hidden;text-overflow:ellipsis}
 .varrow input{width:90px;background:#0c1728;border:1px solid #344966;color:white;padding:5px;border-radius:5px}
-.varrow .vslider{flex:1;min-width:60px;accent-color:#45a3ff;height:18px}
-.varrow .vnum{width:54px;background:#0c1728;border:1px solid #344966;color:white;padding:4px;border-radius:5px;text-align:center}
-.toggle{width:35px;height:19px;border-radius:20px;background:#46546a;position:relative;border:0;padding:0;flex:none}
-.toggle:after{content:"";position:absolute;width:13px;height:13px;background:white;border-radius:50%;left:3px;top:3px;transition:.15s}
-.toggle.on{background:#139b68}.toggle.on:after{left:19px}
+.varrow .vslider{flex:1;min-width:70px;accent-color:#45a3ff;height:26px;touch-action:none;cursor:pointer;background:transparent;border:0;padding:0}
+.varrow .vnum{width:56px;background:#0c1728;border:1px solid #344966;color:white;padding:4px;border-radius:5px;text-align:center}
+.toggle{width:42px;height:22px;border-radius:20px;background:#46546a;position:relative;border:0;padding:0;flex:none;cursor:pointer;touch-action:manipulation}
+.toggle:after{content:"";position:absolute;width:16px;height:16px;background:white;border-radius:50%;left:3px;top:3px;transition:.15s}
+.toggle.on{background:#139b68}.toggle.on:after{left:23px}
 .state{font-size:10px;color:#9aabc2}.state.run{color:var(--green);font-weight:800}
 .timerrow button{padding:4px 7px}
 .timerrow .timer-btns{margin-left:auto;display:flex;gap:4px}
@@ -246,6 +243,8 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
         Imprimir: <b>"Valor: " + A</b> (usa comillas para texto)<br>
         Leer: <b>SC1</b> o <b>T.SC1</b><br>
         Decisión: <b>T.SC1 &gt;= 5</b> o <b>a==0 && flow&gt;35</b><br><br>
+        <b>Reiniciar temporizador:</b> en un Proceso escribe <b>T.TU_TEMP = 0</b> (lo detiene y lo pone a 0).<br>
+        <b>Activar temporizador:</b> basta con <b>Leerlo</b> (bloque Leer con <b>T.TU_TEMP</b>).<br><br>
         Las variables booleanas asignadas en un <b>Proceso</b> muestran una lámpara verde/roja.<br><br>
         Las flechas se pueden <b>curvar</b>: toca una flecha, arrastra el punto blanco del centro. Clic de nuevo en la flecha o en × para borrarla.
       </div>
@@ -297,6 +296,7 @@ let outInitValue=1;
 
 /* ---------- Vista ---------- */
 let zoom=1, panX=0, panY=0;
+let lastCanvasPos=null; // última posición del cursor/dedo sobre el lienzo
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function applyView(){
   world.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
@@ -333,6 +333,10 @@ function fitView(){
   applyView();
 }
 
+/* Registrar última posición del puntero/dedo sobre el lienzo */
+stage.addEventListener('pointerdown', e=>{ lastCanvasPos={x:e.clientX,y:e.clientY}; }, true);
+stage.addEventListener('pointermove', e=>{ lastCanvasPos={x:e.clientX,y:e.clientY}; }, {passive:true});
+
 /* ---------- Tipos ---------- */
 const types={
   start:['INICIO','Inicio'],
@@ -351,12 +355,31 @@ function log(s,kind=''){
   $('console').scrollTop=$('console').scrollHeight;
 }
 
+/* ---------- Crear nodo (ahora en la posición del cursor/dedo) ---------- */
 function addNode(type,x,y){
   const id='n'+seq++;
-  const n={id,type,
-    x:x??(180+(nodes.length%4)*230),
-    y:y??(120+Math.floor(nodes.length/4)*180),
-    text:types[type][1]};
+  const w = type==='decision'?160:180;
+  const h = type==='decision'?120:100;
+
+  let px=x, py=y;
+  if(px===undefined || py===undefined){
+    if(lastCanvasPos){
+      const r=stage.getBoundingClientRect();
+      const wx=(lastCanvasPos.x-r.left-panX)/zoom;
+      const wy=(lastCanvasPos.y-r.top-panY)/zoom;
+      px=wx - w/2;
+      py=wy - 30;
+    }else{
+      // Centro de la vista actual
+      const r=stage.getBoundingClientRect();
+      px=(r.width/2-panX)/zoom - w/2;
+      py=(r.height/2-panY)/zoom - 60;
+    }
+  }
+  px=clamp(px, 10, 4000-w-10);
+  py=clamp(py, 10, 3000-h-40);
+
+  const n={id,type,x:px,y:py,text:types[type][1]};
   nodes.push(n); render(); return n;
 }
 
@@ -381,6 +404,19 @@ function refreshLamps(){
   document.querySelectorAll('.lamp[data-var]').forEach(lamp=>{
     const k=lamp.dataset.var;
     lamp.className='lamp '+(Number(vars[k])?'on':'');
+  });
+}
+
+/* Actualiza un interruptor concreto sin rehacer toda la lista */
+function toggleVar(k){
+  vars[k]=Number(vars[k])?0:1;
+  const on=Number(vars[k])?1:0;
+  refreshLamps();
+  document.querySelectorAll('.toggle[data-var="'+k+'"]').forEach(b=>{
+    b.classList.toggle('on', !!on);
+  });
+  document.querySelectorAll('.varstate[data-var="'+k+'"]').forEach(s=>{
+    s.textContent = on?'1 / ON':'0 / OFF';
   });
 }
 
@@ -452,7 +488,6 @@ function render(){
 
     el.appendChild(box);
 
-    /* Controles flotantes para DECISIÓN (la cabeza está oculta por el clip-path) */
     if(n.type==='decision'){
       const cc=document.createElement('div');
       cc.className='dec-controls';
@@ -532,7 +567,8 @@ function makePath(p,q,e){
 }
 
 function drawEdges(){
-  svg.querySelectorAll('.edge,.edge-label,.edge-tools').forEach(e=>e.remove());
+  /* OJO: incluimos .edge-del para eliminar también los botones × acumulados */
+  svg.querySelectorAll('.edge,.edge-label,.edge-tools,.edge-del').forEach(e=>e.remove());
 
   edges.forEach(e=>{
     const from=portPoint(e.from,e.fromPort||'out');
@@ -900,12 +936,15 @@ function renderOutputs(){
 
     const lamp=document.createElement('span');
     lamp.className='lamp '+(isOn?'on':''); lamp.dataset.var=k;
+    lamp.style.cursor='pointer'; lamp.title='Encender / apagar';
+    lamp.onclick=(ev)=>{ev.stopPropagation(); toggleVar(k);};
     d.appendChild(lamp);
 
     const b=document.createElement('button');
     b.className='toggle '+(isOn?'on':'');
+    b.dataset.var=k;
     b.title='Encender / apagar';
-    b.onclick=()=>{ vars[k]=Number(vars[k])?0:1; renderOutputs(); refreshLamps(); };
+    b.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();toggleVar(k);};
     d.appendChild(b);
 
     const del=document.createElement('button');
@@ -997,9 +1036,13 @@ function renderVars(){
     if(isBool){
       const b=document.createElement('button');
       b.className='toggle '+(Number(v)?'on':'');
-      b.onclick=()=>{ vars[k]=Number(vars[k])?0:1; renderVars(); renderOutputs(); refreshLamps(); };
+      b.dataset.var=k;
+      b.title='Encender / apagar';
+      b.onclick=(ev)=>{ev.preventDefault();ev.stopPropagation();toggleVar(k);};
       d.appendChild(b);
-      const s=document.createElement('span'); s.textContent=Number(v)?'1 / ON':'0 / OFF'; d.appendChild(s);
+      const s=document.createElement('span'); s.className='varstate'; s.dataset.var=k;
+      s.textContent=Number(v)?'1 / ON':'0 / OFF';
+      d.appendChild(s);
     }else if(isInt){
       const baseMin=(meta.min!==undefined)?meta.min:0;
       const baseMax=(meta.max!==undefined)?meta.max:100;
@@ -1010,13 +1053,16 @@ function renderVars(){
       slider.className='vslider';
       const num=document.createElement('input');
       num.type='number'; num.value=v; num.min=min; num.max=max; num.className='vnum';
-      const update=val=>{
-        val=Math.max(min, Math.min(max, Math.round(Number(val)||0)));
-        vars[k]=val; slider.value=val; num.value=val;
-        refreshLamps();
+      /* Actualización sin re-render para que el arrastre sea suave */
+      slider.oninput=()=>{
+        const val=Math.max(min, Math.min(max, Math.round(Number(slider.value)||0)));
+        vars[k]=val; num.value=val;
       };
-      slider.oninput=()=>update(slider.value);
-      num.onchange=()=>update(num.value);
+      num.onchange=()=>{
+        let val=Math.round(Number(num.value)||0);
+        val=Math.max(min, Math.min(max, val));
+        vars[k]=val; slider.value=val; num.value=val;
+      };
       d.appendChild(slider); d.appendChild(num);
     }else{
       const inp=document.createElement('input');
@@ -1033,17 +1079,17 @@ function renderVars(){
   });
 }
 
-/* ---------- Temporizadores (con botón de eliminar) ---------- */
+/* ---------- Temporizadores ---------- */
 function renderTimers(){
   const box=$('timers');
   box.innerHTML='';
   Object.entries(timers).forEach(([k,t])=>{
     const d=document.createElement('div'); d.className='timerrow';
+    d.dataset.timer=k;
     const name=document.createElement('span'); name.className='name'; name.textContent=k; d.appendChild(name);
-    const val=document.createElement('span'); val.textContent=t.value.toFixed(1)+' s'; d.appendChild(val);
+    const val=document.createElement('span'); val.className='tval'; val.textContent=t.value.toFixed(1)+' s'; d.appendChild(val);
     const st=document.createElement('span');
-    st.className='state '+(t.active?'run':'');
-    st.textContent=t.active?'● CORRIENDO':'● DETENIDO';
+    st.className='state tstate';
     d.appendChild(st);
 
     const btns=document.createElement('span');
@@ -1051,7 +1097,7 @@ function renderTimers(){
 
     const b=document.createElement('button');
     b.textContent='↺'; b.title='Reiniciar';
-    b.onclick=()=>{ t.value=0; t.active=false; renderTimers(); log(k+' reiniciado'); };
+    b.onclick=()=>{ t.value=0; t.active=false; updateTimersUI(); log(k+' reiniciado'); };
     btns.appendChild(b);
 
     const del=document.createElement('button');
@@ -1062,11 +1108,29 @@ function renderTimers(){
     d.appendChild(btns);
     box.appendChild(d);
   });
+  updateTimersUI();
 }
+
+/* Actualiza SOLO los textos de los temporizadores (sin reconstruir botones) */
+function updateTimersUI(){
+  const box=$('timers');
+  for(const row of box.children){
+    const k=row.dataset.timer;
+    const t=timers[k];
+    if(!t) continue;
+    const val=row.querySelector('.tval'); if(val) val.textContent=t.value.toFixed(1)+' s';
+    const st=row.querySelector('.tstate');
+    if(st){
+      st.className='state tstate '+(t.active?'run':'');
+      st.textContent=t.active?'● CORRIENDO':'● DETENIDO';
+    }
+  }
+}
+
 setInterval(()=>{
   let changed=false;
   Object.values(timers).forEach(t=>{ if(t.active){ t.value+=0.1; changed=true; } });
-  if(changed) renderTimers();
+  if(changed) updateTimersUI();
 },100);
 
 /* ---------- Evaluación Matemática ---------- */
@@ -1092,12 +1156,11 @@ function evalMath(expr){
   return val;
 }
 
-/* ---------- Evaluación de Condiciones Dobles (Lógica Booleana) ---------- */
+/* ---------- Condiciones ---------- */
 function evalCondition(s){
   s = s.trim();
   if(!s) throw Error('Condición vacía');
 
-  // Reemplazar variables y temporizadores por sus valores
   let replaced;
   try {
       replaced = s.replace(/[A-Za-z_][\w.]*/g, m => {
@@ -1111,12 +1174,10 @@ function evalCondition(s){
       throw e;
   }
 
-  // Validar que la expresión resultante solo tenga números, operadores lógicos/aritméticos, paréntesis y espacios
   if (!/^[\d.eE+\-*/()<>=!&| \t\r\n]+$/.test(replaced)) {
       throw Error('Condición contiene caracteres no permitidos');
   }
 
-  // Evaluar de forma segura
   try {
       const val = Function('"use strict";return (' + replaced + ')')();
       return Boolean(val);
@@ -1174,17 +1235,21 @@ function executeNode(n){
       if(!m) throw Error('Asignación inválida: '+stmt);
       const v=evalMath(m[2]);
       if(m[1] in timers){
+        /* Asignar 0 a un temporizador lo reinicia y lo DETIENE.
+           Para activarlo de nuevo basta con leerlo desde un bloque LEER. */
         timers[m[1]].value=v;
+        if(v===0) timers[m[1]].active=false;
+        log(m[1]+' = '+v+(v===0?' (temporizador reiniciado)':''),'ok');
       }else{
         vars[m[1]]=v;
         const meta=varRanges[m[1]];
         if(meta && meta.kind==='bool' && !(v===0||v===1)){
           varRanges[m[1]]={kind:'int', min:0, max:100};
         }
+        log(m[1]+' = '+v,'ok');
       }
-      log(m[1]+' = '+v,'ok');
     });
-    renderVars(); renderTimers(); renderOutputs(); refreshLamps();
+    renderVars(); updateTimersUI(); renderOutputs(); refreshLamps();
     return next(n,'out');
   }
 
@@ -1201,7 +1266,7 @@ function executeNode(n){
       else if(k in vars){ log('Lectura '+k+' = '+vars[k],'ok'); }
       else throw Error('Entrada no registrada: '+k);
     });
-    renderTimers();
+    updateTimersUI();
     return next(n,'out');
   }
 
