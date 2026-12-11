@@ -129,20 +129,86 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
 .dialog .actions{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
 #status{font-size:11px;color:var(--muted);margin-left:auto}
 
-/* ---- Reproductor de música flotante ---- */
-#musicWrap{position:fixed;right:16px;bottom:16px;z-index:40;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
-#musicBtn{width:50px;height:50px;border-radius:50%;font-size:22px;padding:0;display:flex;align-items:center;justify-content:center;background:#1266b2;border:1px solid #45a3ff;box-shadow:0 6px 18px #0009}
-#musicBtn:hover{background:#1a7fd4}
-#musicPanel{
-  width:min(316px,92vw);
-  background:#0a1523;border:1px solid #2b3b55;border-radius:12px;
-  box-shadow:0 14px 40px #000b;
-  max-height:0;overflow:hidden;padding:0 8px;border-width:0;
-  transition:max-height .3s ease,padding .2s,border-width .2s;
+/* =========================================================
+   Reproductor de música flotante — REGLAS YOUTUBE
+   - iframe SIEMPRE ≥200×200 visible cuando está abierto
+   - NUNCA display:none mientras reproduce (cerrar = destruir)
+   - Controles en cabecera aparte, sin tapar el video
+   ========================================================= */
+#musicWrap{
+  position:fixed;
+  right:16px;
+  bottom:16px;
+  z-index:40;
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+  gap:10px;
 }
-#musicPanel.open{max-height:150px;padding:8px;border-width:1px}
-.music-head{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;color:#cfe0f5;margin-bottom:6px}
-.music-head button{padding:2px 8px;font-size:12px}
+
+#musicBtn{
+  width:50px;height:50px;border-radius:50%;font-size:22px;padding:0;
+  display:flex;align-items:center;justify-content:center;
+  background:#1266b2;border:1px solid #45a3ff;box-shadow:0 6px 18px #0009;
+  cursor:pointer;
+}
+#musicBtn:hover{background:#1a7fd4}
+#musicBtn.hidden{display:none}
+
+#musicPlayer{
+  display:none;
+  flex-direction:column;
+  background:#0a1523;
+  border:1px solid #2b3b55;
+  border-radius:12px;
+  box-shadow:0 14px 40px #000b;
+  overflow:hidden;
+}
+#musicPlayer.open{display:flex}
+/* Expandido: ancho 360px en desktop, se ajusta en pantallas pequeñas */
+#musicPlayer.expanded{width:min(360px, calc(100vw - 32px))}
+/* Minimizado: 200x200 exactos (mínimo exigido por YouTube) */
+#musicPlayer.minimized{width:200px}
+
+.music-head{
+  display:flex;justify-content:space-between;align-items:center;gap:8px;
+  padding:6px 8px;
+  background:#15243a;border-bottom:1px solid #2b3b55;
+  font-size:12px;font-weight:700;color:#cfe0f5;
+}
+.music-head .music-title{
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.music-ctrls{display:flex;gap:4px;flex:none}
+.music-ctrls button{
+  border:1px solid #354966;background:#1b2a42;color:#cfe0f5;
+  border-radius:5px;padding:2px 8px;font-size:12px;line-height:1.2;
+  cursor:pointer;
+}
+.music-ctrls button:hover{border-color:#45a3ff;background:#233955}
+.music-ctrls button.music-close:hover{border-color:#ff626d;color:#ff9da5}
+
+.music-body{
+  background:#000;
+  display:flex;justify-content:center;align-items:center;
+}
+.music-body iframe{
+  display:block;border:0;
+  width:100%;
+  aspect-ratio:16/9;
+  min-height:200px; /* garantiza ≥200px alto, exigido por YouTube */
+}
+/* Fallback si no soporta aspect-ratio */
+@supports not (aspect-ratio: 16 / 9){
+  .music-body iframe{height:203px}
+}
+/* Minimizado: exactamente 200×200, sin ratio 16:9 */
+#musicPlayer.minimized .music-body iframe{
+  width:200px;
+  height:200px;
+  aspect-ratio:auto;
+  min-height:0;
+}
 
 @media(max-width:850px){main{grid-template-columns:minmax(0,1fr) 255px}header .brand{width:100%}}
 @media(max-width:620px){
@@ -246,7 +312,8 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
         <b>Reiniciar temporizador:</b> en un Proceso escribe <b>T.TU_TEMP = 0</b> (lo detiene y lo pone a 0).<br>
         <b>Activar temporizador:</b> basta con <b>Leerlo</b> (bloque Leer con <b>T.TU_TEMP</b>).<br><br>
         Las variables booleanas asignadas en un <b>Proceso</b> muestran una lámpara verde/roja.<br><br>
-        Las flechas se pueden <b>curvar</b>: toca una flecha, arrastra el punto blanco del centro. Clic de nuevo en la flecha o en × para borrarla.
+        Las flechas se pueden <b>curvar</b>: toca una flecha, arrastra el punto blanco del centro. Clic de nuevo en la flecha o en × para borrarla.<br><br>
+        <b>🎵 Música:</b> el botón flotante abre un reproductor que puedes minimizar (200×200) para seguir escuchando mientras trabajas. Cerrar con ✕ detiene la música.
       </div>
     </section>
   </aside>
@@ -263,24 +330,24 @@ section{padding-bottom:16px;margin-bottom:15px;border-bottom:1px solid var(--lin
   </div>
 </div>
 
-<!-- Reproductor de música flotante -->
+<!-- =========================================================
+     Reproductor de música flotante (reglas YouTube)
+     El iframe NO existe hasta que el usuario pulsa 🎵,
+     para que autoplay funcione con gesto de usuario.
+     ========================================================= -->
 <div id="musicWrap">
-  <div id="musicPanel">
+  <button id="musicBtn" onclick="openMusic()" title="Reproducir música">🎵</button>
+
+  <div id="musicPlayer">
     <div class="music-head">
-      <span>🎶 Afrobeat Mix Latino</span>
-      <button onclick="toggleMusic()" title="Cerrar">✕</button>
+      <span class="music-title">🎶 Afrobeat Mix Latino</span>
+      <div class="music-ctrls">
+        <button class="music-toggle" onclick="toggleSizeMusic()" title="Minimizar">▁</button>
+        <button class="music-close" onclick="destroyMusic()" title="Detener música">✕</button>
+      </div>
     </div>
-    <div style="width: 300px; height: 65px; overflow: hidden; border-radius: 8px; position: relative; background: #000;">
-        <iframe 
-            id="yt-flowlab"
-            style="position: absolute; top: -135px; left: 0; width: 300px; height: 200px; border: none;"
-            frameborder="0" 
-            referrerpolicy="strict-origin-when-cross-origin"
-            allow="autoplay; encrypted-media">
-        </iframe>
-    </div>
+    <div class="music-body" id="musicBody"></div>
   </div>
-  <button id="musicBtn" onclick="toggleMusic()" title="Música">🎵</button>
 </div>
 
 <script>
@@ -296,7 +363,7 @@ let outInitValue=1;
 
 /* ---------- Vista ---------- */
 let zoom=1, panX=0, panY=0;
-let lastCanvasPos=null; // última posición del cursor/dedo sobre el lienzo
+let lastCanvasPos=null;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 function applyView(){
   world.style.transform=`translate(${panX}px,${panY}px) scale(${zoom})`;
@@ -333,7 +400,6 @@ function fitView(){
   applyView();
 }
 
-/* Registrar última posición del puntero/dedo sobre el lienzo */
 stage.addEventListener('pointerdown', e=>{ lastCanvasPos={x:e.clientX,y:e.clientY}; }, true);
 stage.addEventListener('pointermove', e=>{ lastCanvasPos={x:e.clientX,y:e.clientY}; }, {passive:true});
 
@@ -355,7 +421,6 @@ function log(s,kind=''){
   $('console').scrollTop=$('console').scrollHeight;
 }
 
-/* ---------- Crear nodo (ahora en la posición del cursor/dedo) ---------- */
 function addNode(type,x,y){
   const id='n'+seq++;
   const w = type==='decision'?160:180;
@@ -370,7 +435,6 @@ function addNode(type,x,y){
       px=wx - w/2;
       py=wy - 30;
     }else{
-      // Centro de la vista actual
       const r=stage.getBoundingClientRect();
       px=(r.width/2-panX)/zoom - w/2;
       py=(r.height/2-panY)/zoom - 60;
@@ -383,7 +447,7 @@ function addNode(type,x,y){
   nodes.push(n); render(); return n;
 }
 
-/* ---------- Lámparas / bool dinámico ---------- */
+/* ---------- Lámparas ---------- */
 function getAssignedVars(text){
   const out=[];
   text.split(';').forEach(stmt=>{
@@ -406,8 +470,6 @@ function refreshLamps(){
     lamp.className='lamp '+(Number(vars[k])?'on':'');
   });
 }
-
-/* Actualiza un interruptor concreto sin rehacer toda la lista */
 function toggleVar(k){
   vars[k]=Number(vars[k])?0:1;
   const on=Number(vars[k])?1:0;
@@ -567,7 +629,6 @@ function makePath(p,q,e){
 }
 
 function drawEdges(){
-  /* OJO: incluimos .edge-del para eliminar también los botones × acumulados */
   svg.querySelectorAll('.edge,.edge-label,.edge-tools,.edge-del').forEach(e=>e.remove());
 
   edges.forEach(e=>{
@@ -1053,7 +1114,6 @@ function renderVars(){
       slider.className='vslider';
       const num=document.createElement('input');
       num.type='number'; num.value=v; num.min=min; num.max=max; num.className='vnum';
-      /* Actualización sin re-render para que el arrastre sea suave */
       slider.oninput=()=>{
         const val=Math.max(min, Math.min(max, Math.round(Number(slider.value)||0)));
         vars[k]=val; num.value=val;
@@ -1111,7 +1171,6 @@ function renderTimers(){
   updateTimersUI();
 }
 
-/* Actualiza SOLO los textos de los temporizadores (sin reconstruir botones) */
 function updateTimersUI(){
   const box=$('timers');
   for(const row of box.children){
@@ -1235,8 +1294,6 @@ function executeNode(n){
       if(!m) throw Error('Asignación inválida: '+stmt);
       const v=evalMath(m[2]);
       if(m[1] in timers){
-        /* Asignar 0 a un temporizador lo reinicia y lo DETIENE.
-           Para activarlo de nuevo basta con leerlo desde un bloque LEER. */
         timers[m[1]].value=v;
         if(v===0) timers[m[1]].active=false;
         log(m[1]+' = '+v+(v===0?' (temporizador reiniciado)':''),'ok');
@@ -1386,19 +1443,64 @@ function loadJSON(e){
   r.readAsText(f);
 }
 
-/* ---------- Reproductor de música ---------- */
-let musicLoaded=false;
-function toggleMusic(){
-  const p=$('musicPanel');
-  const open=p.classList.toggle('open');
-  if(open && !musicLoaded){
-    const urlBase = "https://www.youtube.com/embed/videoseries?list=";
-    const listaId = "PLUe0MtQrWm70";
-    $('yt-flowlab').src = urlBase + listaId;
-    musicLoaded=true;
+/* =========================================================
+   Reproductor de música — cumple políticas de YouTube
+   ========================================================= */
+let musicLoaded = false;
+let musicState = 'closed'; // 'closed' | 'expanded' | 'minimized'
+
+const MUSIC_SRC = 'https://www.youtube.com/embed/videoseries?si=ZHp-ZfDPbYCdcgOx&list=PLUe0MtQrWm70&autoplay=1&rel=0';
+
+function openMusic(){
+  if(!musicLoaded){
+    // El iframe se crea DENTRO del gesto del usuario → autoplay permitido
+    const iframe = document.createElement('iframe');
+    iframe.id = 'yt-flowlab';
+    iframe.title = 'YouTube video player';
+    iframe.src = MUSIC_SRC;
+    iframe.setAttribute('frameborder', '0');
+    iframe.setAttribute('allow', 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share');
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.setAttribute('allowfullscreen', '');
+    $('musicBody').appendChild(iframe);
+    musicLoaded = true;
   }
-  $('musicBtn').textContent=open?'✕':'🎵';
-  $('musicBtn').title=open?'Cerrar reproductor':'Música';
+  setMusicState('expanded');
+}
+
+function setMusicState(s){
+  musicState = s;
+  const player = $('musicPlayer');
+  const btn = $('musicBtn');
+  const toggle = player.querySelector('.music-toggle');
+
+  if(s === 'closed'){
+    // Cerrar = destruir iframe (YouTube no permite display:none mientras suena)
+    player.classList.remove('open','expanded','minimized');
+    const f = $('yt-flowlab');
+    if(f) f.remove();
+    musicLoaded = false;
+    btn.classList.remove('hidden');
+    return;
+  }
+
+  player.classList.add('open');
+  player.classList.toggle('expanded', s === 'expanded');
+  player.classList.toggle('minimized', s === 'minimized');
+  btn.classList.add('hidden');
+  if(toggle){
+    toggle.textContent = s === 'expanded' ? '▁' : '▢';
+    toggle.title = s === 'expanded' ? 'Minimizar' : 'Expandir';
+  }
+}
+
+function toggleSizeMusic(){
+  setMusicState(musicState === 'expanded' ? 'minimized' : 'expanded');
+}
+
+function destroyMusic(){
+  setMusicState('closed');
+  log('Reproductor de música cerrado');
 }
 
 /* ---------- Arranque ---------- */
